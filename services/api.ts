@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+﻿import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 
 export const STORAGE_KEYS = {
@@ -7,9 +7,10 @@ export const STORAGE_KEYS = {
   schoolId: "schoolId",
   school: "selectedSchool",
 };
-const BASE_API = "http://localhost:5000/api";
 
-const API_URL = BASE_API || "http://localhost:5000/api";
+const API_URL =
+  process.env.EXPO_PUBLIC_API_URL?.trim() ||
+  "https://great-achievers-backend.onrender.com/api";
 
 const api = axios.create({
   baseURL: API_URL,
