@@ -103,7 +103,7 @@ export default function ResultsScreen() {
         <Text style={styles.eyebrow}>ACADEMIC PERFORMANCE</Text>
         <Text style={styles.title}>Examination results</Text>
         <Text style={styles.subtitle}>
-          View your children's published examination scores.
+          View your children&apos;s published examination scores.
         </Text>
 
         {loading ? (
@@ -121,7 +121,7 @@ export default function ResultsScreen() {
           </View>
         ) : results.length === 0 ? (
           <View style={styles.empty}>
-            <Text style={styles.emptyIcon}>◇</Text>
+            <Text style={styles.emptyIcon}>â—‡</Text>
             <Text style={styles.emptyTitle}>No published results</Text>
             <Text style={styles.emptyText}>
               Examination results will appear here after the school

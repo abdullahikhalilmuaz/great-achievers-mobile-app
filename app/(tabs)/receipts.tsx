@@ -1,3 +1,4 @@
+import { formatKobo } from "../../services/money";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -47,10 +48,7 @@ function payload(response: any) {
 }
 
 function money(amount: number) {
-  return `₦${Number(amount || 0).toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  return formatKobo(amount, 2);
 }
 
 function studentName(value: any) {

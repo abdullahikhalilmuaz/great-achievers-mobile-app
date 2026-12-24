@@ -1,4 +1,5 @@
-﻿import {
+import { formatKobo } from "../services/money";
+import {
   Modal,
   Pressable,
   ScrollView,
@@ -22,22 +23,22 @@ const PALETTE = {
   glassSurface: "rgba(255, 255, 255, 0.06)",
 };
 
-const money = (value = 0) =>
-  `â‚¦${Number(value).toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+const money = (value: number | string = 0) => formatKobo(value, 2);
 
-const formatDate = (value?: string | null) => {
+function formatDate(value?: string | null): string {
   if (!value) return "Date unavailable";
+
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date unavailable";
-  return date.toLocaleDateString("en-NG", {
-    day: "numeric",
+
+  return date.toLocaleString("en-NG", {
+    day: "2-digit",
     month: "short",
     year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
-};
+}
 
 const studentName = (student: any) => {
   if (!student || typeof student !== "object") return "Student";
@@ -131,7 +132,7 @@ export default function PaymentReceiptModal({
           </View>
 
           <Text style={styles.amount}>
-            {money(Number(payment.amount || 0) / 100)}
+            {money(Number(payment.amount || 0))}
           </Text>
 
           <ScrollView
@@ -154,17 +155,17 @@ export default function PaymentReceiptModal({
             {typeof payment.amountPaidBefore !== "undefined" ? (
               <Row
                 label="Amount paid before"
-                value={String(payment.amountPaidBefore)}
+                value={money(payment.amountPaidBefore)}
               />
             ) : null}
             {typeof payment.amountPaidAfter !== "undefined" ? (
               <Row
                 label="Amount paid after"
-                value={String(payment.amountPaidAfter)}
+                value={money(payment.amountPaidAfter)}
               />
             ) : null}
             {typeof payment.balanceAfter !== "undefined" ? (
-              <Row label="Balance after" value={String(payment.balanceAfter)} />
+              <Row label="Balance after" value={money(payment.balanceAfter)} />
             ) : null}
 
             {payment.needsReview ? (

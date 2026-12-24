@@ -112,7 +112,7 @@ export default function TimetableScreen() {
         <Text style={styles.eyebrow}>SCHOOL SCHEDULE</Text>
         <Text style={styles.title}>Class timetable</Text>
         <Text style={styles.subtitle}>
-          Check your children's weekly class schedule.
+          Check your children&apos;s weekly class schedule.
         </Text>
 
         <ScrollView
@@ -163,7 +163,7 @@ export default function TimetableScreen() {
           </View>
         ) : entries.length === 0 ? (
           <View style={styles.empty}>
-            <Text style={styles.emptyIcon}>◷</Text>
+            <Text style={styles.emptyIcon}>â—·</Text>
             <Text style={styles.emptyTitle}>No timetable published</Text>
             <Text style={styles.emptyText}>
               The school timetable will appear here when it is
@@ -191,7 +191,7 @@ export default function TimetableScreen() {
                 <View style={styles.classContent}>
                   <View style={styles.timePill}>
                     <Text style={styles.timeText}>
-                      {entry.startTime} – {entry.endTime}
+                      {entry.startTime} â€“ {entry.endTime}
                     </Text>
                   </View>
 
@@ -202,7 +202,7 @@ export default function TimetableScreen() {
                   <Text style={styles.className}>
                     {entry.classId?.name || "Class"}
                     {entry.classId?.arm
-                      ? ` · ${entry.classId.arm}`
+                      ? ` Â· ${entry.classId.arm}`
                       : ""}
                   </Text>
 

@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { formatKobo } from "../services/money";
 import {
   ActivityIndicator,
   Pressable,
@@ -38,10 +39,7 @@ type ActivityItem = {
   status: string;
 };
 
-const money = (value: number) =>
-  `₦${Number(value).toLocaleString("en-NG", {
-    maximumFractionDigits: 2,
-  })}`;
+const money = (value: number) => formatKobo(value);
 
 const getStudentName = (student: any) => {
   if (!student || typeof student !== "object") {
@@ -112,7 +110,7 @@ function createActivities(
           ? "Payment awaiting confirmation"
           : "Payment status update",
       description: `${getStudentName(payment.student)} · ${money(
-        payment.amount / 100
+        payment.amount
       )} · Reference ${payment.reference}`,
       date: payment.paidAt || payment.createdAt,
       status: payment.status,

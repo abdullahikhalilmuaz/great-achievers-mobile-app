@@ -1,5 +1,5 @@
-﻿import AsyncStorage from "@react-native-async-storage/async-storage";
-import axios from "axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { create } from "axios";
 
 export const STORAGE_KEYS = {
   token: "token",
@@ -12,7 +12,7 @@ const API_URL =
   process.env.EXPO_PUBLIC_API_URL?.trim() ||
   "https://great-achievers-backend.onrender.com/api";
 
-const api = axios.create({
+const api = create({
   baseURL: API_URL,
   timeout: 30000,
   headers: {

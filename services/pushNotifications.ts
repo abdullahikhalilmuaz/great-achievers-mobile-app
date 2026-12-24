@@ -1,4 +1,4 @@
-﻿import { useEffect } from "react";
+import { useEffect } from "react";
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
@@ -72,7 +72,6 @@ export function useParentNotifications() {
   const router = useRouter();
 
   useEffect(() => {
-    let mounted = true;
 
     void registerParentPushNotifications().catch((error) => {
       console.warn("Parent push registration:", error?.message || error);
@@ -89,7 +88,6 @@ export function useParentNotifications() {
     );
 
     return () => {
-      mounted = false;
       subscription.remove();
     };
   }, [router]);

@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useRef, useState } from "react";
+import { formatKobo, formatNaira, koboToNaira, nairaToKobo } from "../../services/money";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -102,11 +103,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-const money = (value = 0) =>
-  `â‚¦${Number(value).toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+const money = (value = 0) => formatKobo(value);
 
 const formatDate = (value?: string | null) => {
   if (!value) return "Date unavailable";
@@ -561,7 +558,7 @@ export default function FeesScreen() {
   };
 
   const getPaymentAmount = (invoice: Invoice) => {
-    return paymentAmounts[invoice._id] ?? String(Number(invoice.balance || 0));
+    return paymentAmounts[invoice._id] ?? String(koboToNaira(invoice.balance || 0));
   };
 
   const startCheckout = useCallback(
@@ -744,8 +741,8 @@ export default function FeesScreen() {
 
   const processPayment = async (invoice: Invoice) => {
     const enteredAmount = Number(getPaymentAmount(invoice));
-    const amountKobo = Math.round(enteredAmount * 100);
-    const invoiceBalanceKobo = Math.round(Number(invoice.balance) * 100);
+    const amountKobo = nairaToKobo(enteredAmount);
+    const invoiceBalanceKobo = Math.round(Number(invoice.balance || 0));
 
     if (
       !Number.isFinite(enteredAmount) ||
@@ -807,7 +804,7 @@ export default function FeesScreen() {
 
     showConfirm(
       "Confirm payment",
-      `You are about to pay ${money(enteredAmount)} for ${
+      `You are about to pay ${formatNaira(enteredAmount)} for ${
         invoice.invoiceNumber || "this invoice"
       }.`,
       () => {
@@ -1224,7 +1221,7 @@ export default function FeesScreen() {
                         {!settled ? (
                           <View style={styles.paymentBox}>
                             <Text style={styles.inputLabel}>
-                              Enter payment amount (â‚¦)
+                              Enter payment amount (NGN)
                             </Text>
 
                             <View style={styles.inputGlass}>
@@ -1342,7 +1339,7 @@ export default function FeesScreen() {
                           </View>
 
                           <Text style={styles.transactionAmount}>
-                            {money(Number(payment.amount) / 100)}
+                            {money(Number(payment.amount))}
                           </Text>
 
                           <View style={styles.amountRow}>
