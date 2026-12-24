@@ -1,4 +1,4 @@
-﻿name: Build Great Achievers Android APK
+﻿name: Build Great Achievers Optimized Android APK
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build Optimized Android APK
     runs-on: ubuntu-latest
 
     env:
@@ -21,7 +21,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Setup Java
@@ -33,33 +33,92 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK packages
+      - name: Accept Android licenses and install SDK
         run: |
           yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
 
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install --no-audit --no-fund
-          fi
+        run: npm ci
 
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install --non-interactive
 
-      - name: Compile APK
+      - name: Configure Android optimization and ABI splits
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          properties = Path("android/gradle.properties")
+          content = properties.read_text(encoding="utf-8")
+
+          settings = {
+              "android.enableMinifyInReleaseBuilds": "true",
+              "android.enableShrinkResourcesInReleaseBuilds": "true",
+              "reactNativeArchitectures": "armeabi-v7a,arm64-v8a",
+          }
+
+          for key, value in settings.items():
+              pattern = rf"(?m)^\s*{re.escape(key)}=.*$"
+              if re.search(pattern, content):
+                  content = re.sub(pattern, f"{key}={value}", content)
+              else:
+                  content += f"\n{key}={value}\n"
+
+          properties.write_text(content, encoding="utf-8")
+
+          gradle = Path("android/app/build.gradle")
+          source = gradle.read_text(encoding="utf-8")
+
+          if re.search(r"(?m)^\s*splits\s*\{", source):
+              raise SystemExit("ABI splits already exist. Stopping to avoid duplicate configuration.")
+
+          match = re.search(r"(?m)^android\s*\{", source)
+          if not match:
+              raise SystemExit("Could not find Android Gradle configuration.")
+
+          block = """
+              splits {
+                  abi {
+                      enable true
+                      reset()
+                      include "armeabi-v7a", "arm64-v8a"
+                      universalApk false
+                  }
+              }
+
+          """
+
+          source = source[:match.end()] + block + source[match.end():]
+          gradle.write_text(source, encoding="utf-8")
+
+          print("Android release optimization configured.")
+          print("ARM64 and ARMv7 APK splits configured.")
+          PY
+
+      - name: Build standalone Release APKs
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace
 
-      - name: Upload APK
+      - name: Display APK sizes
+        run: |
+          find android/app/build/outputs/apk/release -name "*.apk" -exec du -h {} \;
+
+      - name: Upload ARM64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Great-Achievers-Parent-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Great-Achievers-Parent-ARM64
+          path: android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload ARMv7 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Great-Achievers-Parent-ARMv7
+          path: android/app/build/outputs/apk/release/app-armeabi-v7a-release.apk
+          if-no-files-found: error
+          retention-days: 14
